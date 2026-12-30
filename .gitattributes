@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.wasm binary
+*.filamat binary
+*.jpg binary
+*.webp binary
+vendor/filament.js -text linguist-vendored
+vendor/filament.wasm linguist-vendored

@@ -1,0 +1,227 @@
+material {
+  name : Summerline, shadingModel : unlit, culling : none, flipUV : false,
+  requires : [ color, uv0 ],
+  variables : [ point, tint ],
+  parameters : [
+    {type:float4, name:clockEye}, {type:sampler2d, name:sky},
+    {type:float4, name:skyLens},
+    {type:sampler2d, name:heath}, {type:sampler2d, name:shade}, {type:sampler2d, name:poster}, {type:float3, name:pole}
+  ]
+}
+vertex {
+  void materialVertex(inout MaterialVertexInputs m){
+    highp vec3 p=getPosition().xyz;
+    highp float t=materialParams.clockEye.x;
+    float k=floor(m.color.a*255.+.5);
+    m.point=vec4(p,k);
+    m.tint=vec4(m.color.rgb,0.);
+    if(k==1. || k==8. || k==9.){
+      // Advect the pressure pattern in world space, with quiet hollows.
+      // Lighting stays on the tuft; gusts reveal its shaded underside.
+      highp float front=dot(p.xz,vec2(1.31,.42))-2.87*t;
+      highp float crosswind=dot(p.xz,vec2(-.32,1.15))-1.38*t;
+      float wave=sin(front+.78*sin(crosswind));
+      float swell=sin(.54*front+.58*sin(crosswind+.64));
+      float ripple=sin(front*1.61+crosswind*.92+p.z*1.95);
+      float lee=smoothstep(-2.,5.,p.x)*smoothstep(-1.,5.,-p.z);
+
+      // The raised east verge is exposed; behind the bench the hollow
+      // dampens the motion. Both cameras see the same travelling front.
+      float east=smoothstep(-1.8,2.,p.x);
+      float rise=mix(.138,.407,east);
+      float valley=mix(.258,.343,smoothstep(4.,8.,p.x));
+      float exposure=mix(rise,valley,smoothstep(6.,13.,p.z));
+      float strength=mix(exposure,1.24,lee)*(.73+.27*sin(.83*p.x-.72*p.z+1.2));
+      float u=m.uv0.x;
+      float lengthScale=abs(m.uv0.y);
+      m.uv0.y=sign(m.uv0.y)*(1.-smoothstep(.88,1.,u));
+      float motion=(.044*wave+.042*swell+.013*ripple)*strength;
+      // The wind crosses the open upper ridge before curling over the
+      // near bank. Short leaves follow each front, long stems lag behind.
+      highp float crest=(t-9.40)*1.536-(p.x-3.)*.54-(p.z+13.5)*.55;
+      highp float gust=(t-8.10)*1.94-(p.x-5.12)*.97-(p.z+8.34)*.27;
+      float sweep=smoothstep(.19,.75,.5+.5*cos(crest))-.5;
+      float push=pow(.5+.5*cos(gust),2.)*(.72+.34*sin(.98*t-3.1));
+      float current=mix(.106*push-.012,.233*sweep,smoothstep(9.6,12.5,-p.z));
+      float exposureEast=smoothstep(.52,2.7,p.x)*smoothstep(4.,7.,-p.z)*(1.-smoothstep(15.,23.,-p.z));
+      float pocket=smoothstep(5.79,6.13,p.x)*smoothstep(-8.12,-7.13,p.z);
+      motion=mix(motion,(current+.01*ripple)*(1.-.73*pocket),.88*exposureEast);
+      float bend=(.071+motion)*u*u*lengthScale;
+      float dip=.34;
+      if(k==9.){
+        // Short growth rocks as a single mass. The individual bristles only
+        // separate at the crest, where the wind can reach their tips.
+        bend=(.044+motion*.56)*u*u*lengthScale;
+        dip=mix(.6,.34,exposureEast);
+      }else if(k==8.){
+        // Long leaves bow and recover later than the grass at their feet.
+        highp float phase=(p.x-5.9)*.86+(p.z+7.4)*.31-(t-7.03)*1.53;
+        float sway=.027*cos(phase)+.005*sin(phase*2.45+.27)+.003*ripple;
+        bend=(.014+mix(motion,sway*(1.-.50*pocket),lee))*u*u*lengthScale;
+        dip=mix(.62,.47,lee);
+      }
+      m.worldPosition.xyz+=vec3(bend,-dip*bend,.018*strength*u*u*sin(crosswind)*lengthScale);
+      float low=1.-smoothstep(2.5,5.35,materialParams.clockEye.z);
+      float range=distance(p,materialParams.clockEye.yzw);
+      if(k!=9.)m.worldPosition.y-=.47*low*smoothstep(8.,22.,range)*lengthScale*u;
+      m.tint.a=.0035*strength*swell;
+    }else if(k==2.){
+      m.tint.a=m.uv0.y;
+    }else if(k==3.){
+      highp float phase=p.x*1.417+p.z*3.61;
+      highp vec3 drift=vec3(.95*sin(.56*t+phase),.32*sin(phase-.97*t),.22*sin(phase+1.3*t));
+      m.worldPosition.xyz+=drift+mat3(getWorldFromViewMatrix())*vec3(m.uv0,0.);
+      m.tint.a=sin(phase+t*1.94);
+      m.uv0=sign(m.uv0);
+      if(distance(p,materialParams.clockEye.yzw)<3.)m.worldPosition.xyz=vec3(0.);
+    }else if(k==5.){
+      m.worldPosition.xyz+=materialParams.clockEye.yzw;
+    }
+  }
+}
+fragment {
+  highp float grain(highp vec2 v){
+    return fract(52.982*fract(dot(v,vec2(.06711056,.00583715))));
+  }
+  void material(inout MaterialInputs m){
+    prepareMaterial(m);
+    highp vec3 p=variable_point.xyz;
+    highp vec4 eye=materialParams.clockEye;
+    float k=floor(variable_point.w+.5);
+    vec3 col=variable_tint.rgb;
+    highp vec3 ray=p-eye.yzw;
+    highp float d=length(ray);
+    if(k==5.){
+      highp vec3 n=normalize(p);
+      highp vec4 lens=materialParams.skyLens;
+      highp float az=atan(n.x,-n.z);
+      highp float el=asin(clamp(n.y,-1.,1.));
+      highp vec2 uv=vec2(.5+(az+lens.x+lens.y*sin(az))*.159154943,(1.25-lens.z-el*lens.w)/1.45);
+      uv.x=fract(uv.x-eye.x*.000012);
+      col=textureLod(materialParams_sky,clamp(uv,vec2(.0001),vec2(.9999)),0.).rgb;
+      float sun=max(0.,dot(n,normalize(vec3(-.883,1.,-.573))));
+      col=mix(col,vec3(.871,.899,.931),.891*pow(sun,22.));
+    }else{
+      if(k==1.||k==2.||k==8.||k==9.){
+        highp vec2 map=(p.xz+vec2(8.,16.))/24.;
+        float contact=textureLod(materialParams_shade,map,0.).a;
+        if(any(greaterThan(abs(map-.5),vec2(.5)))) contact=0.;
+        if(k==1.){
+          vec2 brush=getUV0();
+          float bristles=sin(brush.y*34.+p.x*8.4+brush.x*3.4);
+          float notch=sin(brush.y*12.+p.z*11.3+brush.x*2.);
+          if(brush.x<.88 && abs(brush.y)>.855+.067*notch+.065*bristles)discard;
+          col+=vec3(1.,.86,.4)*(variable_tint.a+.009*bristles+.013*notch);
+        }
+        // The distant hills break into short strokes along terraces.
+        highp float radius=length(p.xz);
+        highp float terrace=.071*radius+.51*p.y;
+        highp vec2 heathUV=vec2(1.66*p.x+.55*p.z,terrace);
+        heathUV.y+=.095*sin(p.x*.95+p.z*.86)+.036*sin(p.x*2.4-p.z*1.72);
+        highp vec2 fineUV=vec2(2.42*p.x-1.55*p.z,terrace+.057*p.x);
+        fineUV.y+=.19*sin(3.6*p.z)+.11*sin(p.x*1.5+p.y);
+        vec3 field=textureLod(materialParams_heath,fract(heathUV/256.+.5),0.).rgb;
+        vec3 details=textureLod(materialParams_heath,fract(fineUV/134.+.5),0.).rgb;
+        field=mix(field,details,.36);
+        float glade=smoothstep(1.,12.,-p.x)*smoothstep(-38.,-18.,p.z);
+        field+=vec3(.124,.094,.034)*glade;
+        float cover=k==2.?variable_tint.a:1.;
+        float shoulder=smoothstep(2.,8.,-p.x)*smoothstep(-27.,-15.,p.z);
+        float low=1.-smoothstep(2.5,5.35,eye.z);
+        float distant=smoothstep(20.+3.*shoulder-7.*low,38.+2.*shoulder-9.*low,d)*cover;
+        float grassland=smoothstep(25.,62.,d);
+        field=mix(field,vec3(.36,.52,.53),.193+.183*grassland);
+        float sunlight=smoothstep(8.,20.,-p.x)*(1.-smoothstep(2.4,8.,p.y));
+        field+=vec3(.128,.078,.014)*(sunlight+.58*smoothstep(7.,22.,p.z));
+        field=mix(field,vec3(.37,.495,.546),.56*smoothstep(5.9,10.2,p.y));
+        if(k==9.)distant=smoothstep(24.,44.,d)*.76;
+        col=mix(col,field,distant*.94);
+        if(k==9.){
+          vec2 brush=getUV0();
+          highp float dry=grain(floor(vec2((p.x-p.y*.73)*143.,p.y*28.)));
+          highp float stepMark=grain(floor(vec2((p.x-p.y*.91+.21*p.z)*51.,p.y*9.+p.z*5.)));
+          float cut=sin(brush.y*16.+p.z*6.)+.42*sin(brush.y*29.+p.x*9.);
+          // A loaded brush lays down a flat colour, but skips slits of
+          // the previous stroke and leaves an uneven diagonal at the tip.
+          float nib=brush.x+.061*cut+.038*(stepMark-.48);
+          if(brush.x>.76 && nib>1.008)discard;
+          float broken=step(.845,nib+.028*dry)-.52;
+          col+=.023*(dry-.52)+.018*step(.68,nib)+.029*broken;
+          col+=vec3(.030,.024,.012)*(stepMark-.5)*smoothstep(.54,.9,brush.x);
+        }
+        col+=vec3(.017,.014,.011)*smoothstep(0.,.4,col.g)*(1.-smoothstep(.38,.53,col.g));
+        col=mix(col,col*vec3(.43,.49,.55)+vec3(.025,.034,.062),contact);
+      }else if(k==11.){
+        float grade=smoothstep(25.,64.,d);
+        col=mix(col,vec3(.473,.57,.562),.25+.50*grade);
+      }else if(k==3.){
+        if(variable_tint.a<.05||dot(getUV0(),getUV0())>.82)discard;
+        col=mix(vec3(.83,.85,.75),col,variable_tint.a);
+      }else if(k==10.||k==12.){
+        // UV stores the stereographic tangent. Test grazing angles in
+        // the cable's cross-section so end-on spans keep their dark core.
+        vec2 t=getUV0();
+        float len2=dot(t,t);
+        vec3 axis=vec3(2.*t,len2-1.)/(1.+len2);
+        vec3 normal=normalize(col*2.-1.);
+        vec3 view=normalize(ray-axis*dot(ray,axis));
+        float light=dot(normal,vec3(-.73,.62,-.30));
+        float rim=1.-abs(dot(normal,view));
+        float skylight=smoothstep(.28,.68,normalize(ray).y);
+        float gloss=smoothstep(.23-.21*skylight,.51-.29*skylight,rim)*smoothstep(-.32,.41,light);
+        float bounce=smoothstep(.044,.47,rim)*smoothstep(.1,.59,-normal.x);
+        float sheen=smoothstep(.05,.85,light)*smoothstep(.016,.43,rim);
+        col=mix(vec3(.183,.19,.218),vec3(.34,.327,.34),smoothstep(-.56,.84,light));
+        col+=vec3(.084,.086,.044)*(sheen+.45*skylight)+vec3(.29,.29,.181)*bounce;
+        col+=vec3(.052,.057,.009)*smoothstep(.08,.73,-normal.y)*(1.-skylight);
+        // Rubber jumper loops catch broken glints where the cable bends.
+        // Keep the long overhead conductors bright along their top edge.
+        highp float stripe=dot(p,vec3(39.,61.,25.));
+        float scuff=smoothstep(.05,.73,sin(stripe)+.47*sin(stripe*2.73));
+        float metal=mix(.77+.23*scuff,1.,max(skylight,smoothstep(1.1,3.2,d)));
+        if(k==12.){
+          float glint=smoothstep(.12,.65,abs(axis.x))*(.16+.81*scuff);
+          col=mix(col,vec3(.156,.17,.228),.28+.57*(1.-glint));
+          metal=.08+.91*glint;
+        }
+        col=mix(col,vec3(.973,.963,.931),gloss*(.91+.09*skylight)*metal);
+      }else if(k==7.){
+        highp vec3 local=p-materialParams.pole;
+        highp float angle=atan(local.x,local.z);
+        highp vec2 uv=vec2((angle+1.19)/3.296,(2.336-local.y)/.81);
+        col=textureLod(materialParams_poster,uv,0.).rgb*vec3(.655,.707,.772)+vec3(.026,.017,.016);
+        col+=vec3(.37,.265,.139)*(1.-smoothstep(-.86,-.56,angle));
+      }else if(k==6.){
+        col+=vec3(.076,.075,.069)*sin(dot(p,vec3(2.8,3.7,.5)));
+      }
+      float fog=1.-exp(-.016*max(0.,d-13.));
+      if(k==1.||k==2.||k==8.||k==9.||k==11.){
+        float plateau=smoothstep(15.,47.,-p.x)*smoothstep(12.,38.,d);
+        fog*=1.-.115*smoothstep(63.,103.,d)-.304*plateau;
+        float skylight=smoothstep(24.,45.,d)*(1.-smoothstep(37.,74.,d));
+        col=mix(col,vec3(.62,.71,.711),.195*skylight);
+      }
+      if(k==0.||k==4.||k==10.||k==12.)fog+=.13*(1.-fog)*smoothstep(12.,26.,d);
+      float blue=.194*smoothstep(26.,58.,d);
+      col=mix(col,vec3(.64,.715,.81),blue);
+      col=mix(col,vec3(.805,.855,.883),fog);
+    }
+    if(k==0. || k==2.){
+      // Fine dry-brush marks stay in world space, including when the view turns.
+      highp vec2 st=k==2.?p.xz*vec2(13.,39.):vec2(p.x+.58*p.z,p.y-.21*p.z)*vec2(94.,21.);
+      highp float mark=grain(floor(st+sin(st.yx*.45)*.75));
+      col+=(mark-.5)*(.016*(1.-smoothstep(4.,19.,d)));
+    }
+    // The lit glass has an elongated halo, masked by closer objects.
+    highp vec3 light=materialParams.pole+vec3(.13,4.47,1.041)-eye.yzw;
+    highp float lampRange=length(light);
+    if(lampRange<7. && (d>lampRange-.14 || k==5.)){
+      highp vec3 miss=(k==5.?normalize(p):normalize(ray))*lampRange-light;
+      miss.z*=.56;
+      float r2=dot(miss,miss);
+      col=mix(col,vec3(1.,.99,.968),.27*exp(-r2*96.)+.085*exp(-r2*23.));
+    }
+    col+=(grain(gl_FragCoord.xy)-.5)*.016;
+    m.baseColor=vec4(clamp(col,0.,1.),1.);
+  }
+}

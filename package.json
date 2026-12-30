@@ -1,0 +1,25 @@
+{
+  "name": "summerline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A painterly, real-time landscape in six shots. Built for the browser with Google Filament.",
+  "author": "Rockiez",
+  "license": "MIT",
+  "homepage": "https://rockiez.github.io/Summerline/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rockiez/Summerline.git"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "python scripts/verify.py",
+    "capture": "python scripts/capture.py --film"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "devDependencies": {
+    "rolldown": "1.6.0"
+  }
+}

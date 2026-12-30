@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Summerline · 夏野原</title>
+<meta name="description" content="Six views of a summer bus stop. A real-time painting in the browser, with grass moving in the wind.">
+<meta name="theme-color" content="#b5ccdf">
+<meta property="og:title" content="Summerline · 夏野原">
+<meta property="og:description" content="A summer bus stop, six views and 24 seconds of wind.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rockiez.github.io/Summerline/">
+<meta property="og:image" content="https://rockiez.github.io/Summerline/gallery/summerline.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="A red postbox and a bench beside a footpath through tall grass.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="gallery/postbox.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#d3dedd;color:#354d53;font:14px system-ui,sans-serif}
+canvas{width:100vw;height:100dvh;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+output{position:fixed;inset:0;display:grid;place-content:center;letter-spacing:.24em;pointer-events:none}
+output:empty{display:none}
+output.failed{letter-spacing:normal;padding:20px;gap:15px;text-align:center}
+output a{color:inherit;text-underline-offset:4px}
+noscript{position:fixed;inset:35% 15%;text-align:center}
+nav{display:flex;align-items:center;position:fixed;left:50%;bottom:max(17px,env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:28px;background:#1b333764;color:white;backdrop-filter:blur(14px);padding:3px 6px;transition:opacity .35s;opacity:0;pointer-events:none}
+nav.show,nav:focus-within{opacity:1;pointer-events:auto}
+button{font:inherit;display:grid;place-content:center;cursor:pointer;border:0;width:38px;height:36px;color:inherit;background:none;border-radius:32px}
+button:hover,button:focus-visible{background:#ffffff29}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+span{font:12px system-ui;letter-spacing:.14em;padding:0 6px;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas aria-label="夏野原，拖动环视，滚轮缩放，数字 1 至 6 选择镜头，空格播放或暂停分镜"></canvas>
+<output>夏野原 · SUMMERLINE</output>
+<noscript>Enable JavaScript and WebGL 2 to view Summerline.</noscript>
+<nav aria-label="镜头">
+<button id="play" title="播放分镜 · 空格" aria-label="播放分镜"><svg viewBox="0 0 24 24"><path d="M6 4 L20 12 6 20 Z"/></svg></button>
+<button id="prev" title="上一镜" aria-label="上一镜"><svg viewBox="0 0 24 24"><path d="M15 5 8 12 15 19"/></svg></button>
+<span>01 / 06</span>
+<button id="next" title="下一镜" aria-label="下一镜"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="home" title="返回全景 · R" aria-label="返回全景"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+<button id="full" title="全屏 · F" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<script src="vendor/filament.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
