@@ -31,6 +31,8 @@ Use the arrow keys or numbers 1–6 to choose a camera. Space starts or pauses t
 
 ## Paint and motion
 
+The [seven-colour palette](gallery/Summerline.gpl) is a plain-text GIMP Palette file. The colours were sampled from the rendered sky in view 05, the cloud shadow in view 03, and the road, grass, bench shadow and postbox in view 01. The [paint swatches](gallery/palette.svg) use these same colours.
+
 - [field.js](src/field.js) grows the meadow from seeded clumps, low overlapping strokes and curved ribbons. [summer.mat](src/summer.mat) moves the tips in a travelling wind field and softens distant colours.
 - [lines.js](src/lines.js), [stop.js](src/stop.js) and [geometry.js](src/geometry.js) build the poles, road mirror, lamp, postbox and bus stop in metres.
 - [sky.js](src/sky.js) lays down a continuous cloud panorama with separate layers for shade and light. [poster.js](src/poster.js) paints a miniature landscape for the pole.

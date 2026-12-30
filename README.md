@@ -1,20 +1,21 @@
 <h1 align="center">Summerline　夏野原</h1>
 
-<p align="center"><em>While you wait for the bus, the wind goes by twice.</em></p>
+<p align="center"><em>While you wait for the bus, the&nbsp;wind&nbsp;goes&nbsp;by&nbsp;twice.</em></p>
 
 <p align="center">
-  <a href="https://rockiez.github.io/Summerline/?play"><strong>Play the 24-second scene ↗</strong></a>　·　
-  <a href="https://rockiez.github.io/Summerline/?shot=3">Stay in the grass</a>　·　
-  <a href="https://github.com/Rockiez/Summerline/releases/latest">Downloads</a>　·　
+  <a href="https://rockiez.github.io/Summerline/?play"><strong>Play in browser</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Rockiez/Summerline/releases/latest">Downloads</a> &nbsp;·&nbsp;
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
+<p align="center">
 <a href="https://rockiez.github.io/Summerline/?play">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="gallery/summerline.jpg">
     <img src="gallery/preview.webp" alt="A summer bus stop in four glimpses, from the red postbox to the clouds beyond the power lines." width="100%">
   </picture>
 </a>
+</p>
 
 **Summerline** is a real-time painting of a bus stop on a summer afternoon. Six still cameras share one stretch of road. You can let the whole scene play in your browser or stay in a single view as long as you like.
 
@@ -47,7 +48,11 @@ Choose a frame to open that view. Drag to look around. Scroll or pinch to get cl
 
 Press <kbd>Space</kbd> to pause the cuts. The wind keeps blowing. Press <kbd>P</kbd> to hold the grass still, too. Use <kbd>1</kbd>–<kbd>6</kbd> to change views, <kbd>R</kbd> to go back to the meadow, or <kbd>F</kbd> for full screen. On a phone, tap to reveal the controls.
 
-## How the grass is painted
+## Paint and wind
+
+<a href="gallery/Summerline.gpl"><img src="gallery/palette.svg" width="100%" alt="Seven brushstrokes sampled from the sky, cloud shadow, road, sunlit grass, olive grass, shade and postbox"></a>
+
+The last red stroke in this [seven-colour palette](gallery/Summerline.gpl) comes from a patch of sunlight on the lid of the postbox. The deep green next to it comes from the grass in the shade of the bench.
 
 Up close, each long blade is a [curved ribbon](src/field.js). Its root stays put while a [travelling gust](src/summer.mat) pulls at the tip. Farther up the hill, the blades merge into short strokes of olive and straw. On the horizon only a few horizontal marks remain.
 

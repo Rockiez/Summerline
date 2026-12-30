@@ -3,18 +3,19 @@
 <p align="center"><em>下一班车还没来，风已经过了两趟。</em></p>
 
 <p align="center">
-  <a href="https://rockiez.github.io/Summerline/?play"><strong>看完这 24 秒 ↗</strong></a>　·　
-  <a href="https://rockiez.github.io/Summerline/?shot=3">停在草浪里</a>　·　
-  <a href="https://github.com/Rockiez/Summerline/releases/latest">下载作品</a>　·　
+  <a href="https://rockiez.github.io/Summerline/?play"><strong>在线放映</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Rockiez/Summerline/releases/latest">下载作品</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </p>
 
+<p align="center">
 <a href="https://rockiez.github.io/Summerline/?play">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="gallery/summerline.jpg">
     <img src="gallery/preview.webp" alt="草坡上的红邮筒、站牌旁的空长椅、横担上的电线，和土路尽头的云。" width="100%">
   </picture>
 </a>
+</p>
 
 **《夏野原》** 是一幅在浏览器里实时绘制的夏日风景。沿着同一条土路，摆了六台固定的相机。可以让它们依次放映，也可以挑一处，想待多久就待多久。
 
@@ -47,7 +48,11 @@
 
 按 <kbd>空格</kbd> 停止切镜，风还会继续吹。再按 <kbd>P</kbd>，草也会停下来。用 <kbd>1</kbd> 到 <kbd>6</kbd> 切换机位，<kbd>R</kbd> 回到草坡，<kbd>F</kbd> 全屏。手机上轻触画面即可唤出控制条。
 
-## 草是怎么画出来的
+## 风与颜料
+
+<a href="gallery/Summerline.gpl"><img src="gallery/palette.svg" width="100%" alt="七笔颜色，依次取自天空、云影、土路、向阳的草、橄榄绿的草叶、长椅旁的阴影和红邮筒"></a>
+
+这张[七色色板](gallery/Summerline.gpl)取自画面。最右边的红来自邮筒盖上的一小片阳光，旁边的墨绿来自长椅脚边的草。
 
 近处的长叶是一条条[弯曲的窄带](src/field.js)。根扎在土里，[一阵风](src/summer.mat)沿着坡面走过，先带动叶尖。远一点，草叶合成橄榄绿和麦秆黄的短笔触。到了山脊，只剩几道横着的色块。
 
